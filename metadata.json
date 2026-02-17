@@ -1,0 +1,8 @@
+{
+  "name": "Portal Clínico Dr. Rabassa",
+  "description": "Portal de pacientes para consulta de resultados clínicos y servicios médicos.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

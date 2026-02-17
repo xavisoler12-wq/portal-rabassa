@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+    <title>Portal Clínico Dr. Rabassa</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#11d483",
+                        "primary-dark": "#0ea666",
+                        "background-light": "#f6f8f7",
+                        "background-dark": "#10221a",
+                        "surface-glass": "rgba(255, 255, 255, 0.7)",
+                        "surface-dark": "#1c3329",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+            min-height: 100vh;
+        }
+        
+        /* Utility */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
+
+        /* Styles from Login */
+        .bg-pattern {
+            background-color: #f6f8f7;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(17, 212, 131, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(17, 212, 131, 0.10) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(17, 212, 131, 0.05) 0px, transparent 50%);
+        }
+        .dark .bg-pattern {
+            background-color: #10221a;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(17, 212, 131, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(17, 212, 131, 0.05) 0px, transparent 50%);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(17, 212, 131, 0.05);
+        }
+        .dark .glass-panel {
+            background: rgba(16, 34, 26, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        /* Styles from Dashboard */
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.4) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 32px 0 rgba(17, 212, 131, 0.05);
+        }
+        .dark .glass-card {
+            background: linear-gradient(135deg, rgba(30, 60, 45, 0.5) 0%, rgba(16, 34, 26, 0.3) 100%);
+            border: 1px solid rgba(17, 212, 131, 0.1);
+        }
+        .chart-line {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 0;
+            animation: draw 2s ease-out forwards;
+        }
+        @keyframes draw {
+            from { stroke-dashoffset: 1000; }
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* Styles from Scanner */
+        .camera-overlay {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,0.6) 100%);
+        }
+        .scan-line {
+            animation: scan 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        @keyframes scan {
+            0% { transform: translateY(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(160px); opacity: 0; }
+        }
+        .barcode-bg {
+            background-color: #e5e5e5;
+            background-image: linear-gradient(90deg, #000 0%, #000 2%, transparent 2%, transparent 4%, #000 4%, #000 7%, transparent 7%, transparent 10%, #000 10%, #000 12%, transparent 12%, transparent 14%, #000 14%, #000 20%, transparent 20%, transparent 22%, #000 22%, #000 24%, transparent 24%, transparent 30%, #000 30%, #000 32%, transparent 32%, transparent 36%, #000 36%, #000 40%, transparent 40%, transparent 45%);
+            background-size: 100% 100%;
+        }
+    </style>
+    <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.4",
+    "react-dom": "https://esm.sh/react-dom@^19.2.4",
+    "react-dom/client": "https://esm.sh/react-dom@^19.2.4/client",
+    "@google/genai": "https://esm.sh/@google/genai@^1.40.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+    "react/": "https://esm.sh/react@^19.2.4/",
+    "lucide-react": "https://esm.sh/lucide-react@^0.563.0",
+    "recharts": "https://esm.sh/recharts@2.12.0?external=react,react-dom"
+  }
+}
+</script>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-100 antialiased overflow-x-hidden selection:bg-primary selection:text-white">
+    <div id="root"></div>
+</body>
+</html>
