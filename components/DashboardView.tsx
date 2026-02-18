@@ -2,63 +2,65 @@ import React, { useState, useContext } from 'react';
 import { AppContext, ViewState } from '../types';
 import { translations } from '../constants';
 
-// 1. ESTRUCTURA DE DATOS (Mock Data)
-const CHART_DATA: Record<string, { data: number[], labels: string[] }> = {
-  '1M': {
-    data: [98, 95, 94, 96, 92],
-    labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5']
+type MetricType = 'glucose' | 'cholesterol' | 'triglycerides';
+type TimeRangeType = '1M' | '6M' | '1A';
+
+// 1. ESTRUCTURA DE DATOS MULTI-MÉTRICA
+const CHART_DATA: Record<MetricType, Record<TimeRangeType, { data: number[], labels: string[], min: number, max: number, color: string }>> = {
+  glucose: {
+    '1M': { data: [98, 95, 94, 96, 92], labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5'], min: 70, max: 120, color: '#11d483' },
+    '6M': { data: [85, 92, 88, 98, 92], labels: ['ENE', 'FEB', 'MAR', 'ABR', 'MAY'], min: 70, max: 120, color: '#11d483' },
+    '1A': { data: [108, 95, 88, 92, 90], labels: ['2023', 'Q1', 'Q2', 'Q3', '2024'], min: 70, max: 120, color: '#11d483' }
   },
-  '6M': {
-    data: [85, 92, 88, 98, 92],
-    labels: ['ENE', 'FEB', 'MAR', 'ABR', 'MAY']
+  cholesterol: {
+    '1M': { data: [210, 208, 205, 212, 210], labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5'], min: 150, max: 250, color: '#f59e0b' },
+    '6M': { data: [190, 195, 200, 205, 210], labels: ['ENE', 'FEB', 'MAR', 'ABR', 'MAY'], min: 150, max: 250, color: '#f59e0b' },
+    '1A': { data: [180, 185, 190, 200, 210], labels: ['2023', 'Q1', 'Q2', 'Q3', '2024'], min: 150, max: 250, color: '#f59e0b' }
   },
-  '1A': {
-    data: [108, 95, 88, 92, 90],
-    labels: ['2023', 'Q1', 'Q2', 'Q3', '2024']
+  triglycerides: {
+    '1M': { data: [140, 142, 138, 145, 148], labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5'], min: 100, max: 200, color: '#3b82f6' },
+    '6M': { data: [130, 135, 140, 145, 148], labels: ['ENE', 'FEB', 'MAR', 'ABR', 'MAY'], min: 100, max: 200, color: '#3b82f6' },
+    '1A': { data: [120, 125, 130, 140, 148], labels: ['2023', 'Q1', 'Q2', 'Q3', '2024'], min: 100, max: 200, color: '#3b82f6' }
   }
 };
 
 export const DashboardView: React.FC = () => {
   const { language, setCurrentView, showNotification } = useContext(AppContext);
   const t = translations[language];
-  const [timeRange, setTimeRange] = useState('6M');
+  
+  const [metric, setMetric] = useState<MetricType>('glucose');
+  const [timeRange, setTimeRange] = useState<TimeRangeType>('6M');
 
-  // Configuración del Gráfico
-  const currentData = CHART_DATA[timeRange];
+  // Configuración del Gráfico Actual
+  const currentMetricData = CHART_DATA[metric][timeRange];
   const width = 300;
   const height = 120;
-  const paddingLeft = 25; // Espacio para eje Y
+  const paddingLeft = 25; 
   const paddingTop = 15;
-  const paddingBottom = 20; // Espacio para eje X
+  const paddingBottom = 20; 
   const chartHeight = height - paddingTop - paddingBottom;
   const chartWidth = width - paddingLeft;
   
-  // Escala fija para mantener consistencia visual (80 - 110 mg/dL visibles, pero rango 70-120 para holgura)
-  const minVal = 70;
-  const maxVal = 120;
+  const minVal = currentMetricData.min;
+  const maxVal = currentMetricData.max;
+  const activeColor = currentMetricData.color;
 
-  // 3. LÓGICA DE RENDERIZADO (JS)
-  // Calcular coordenadas X, Y para un valor dado
+  // 3. LÓGICA DE RENDERIZADO (SVG)
   const getPoint = (val: number, index: number) => {
-    const x = (index / (currentData.data.length - 1)) * chartWidth + paddingLeft;
-    // Invertir Y porque SVG 0 está arriba
+    const x = (index / (currentMetricData.data.length - 1)) * chartWidth + paddingLeft;
     const y = paddingTop + chartHeight - ((val - minVal) / (maxVal - minVal)) * chartHeight;
     return { x, y };
   };
 
-  // Generar el path de la línea
-  const linePath = currentData.data.map((val, i) => {
+  const linePath = currentMetricData.data.map((val, i) => {
     const { x, y } = getPoint(val, i);
     return `${i === 0 ? 'M' : 'L'} ${x},${y}`;
   }).join(' ');
 
-  // Generar el área sombreada (cerrar el path hacia abajo)
   const areaPath = `${linePath} V ${height - paddingBottom} H ${paddingLeft} Z`;
+  const points = currentMetricData.data.map((val, i) => getPoint(val, i));
 
-  // Puntos interactivos
-  const points = currentData.data.map((val, i) => getPoint(val, i));
-
-  // Lógica de Salud (Simulada)
+  // Datos para las tarjetas inferiores (Mock)
   const cholesterolValue = 210;
   const isHighCholesterol = cholesterolValue > 200;
 
@@ -75,7 +77,7 @@ export const DashboardView: React.FC = () => {
   return (
     <section id="view-dashboard" className="bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-100 min-h-screen pb-24 relative w-full max-w-md mx-auto shadow-2xl shadow-slate-200 dark:shadow-black">
       
-      {/* Botón Flotante WhatsApp Simplificado */}
+      {/* Botón Flotante WhatsApp */}
       <a 
         href="#" 
         onClick={handleWhatsApp}
@@ -160,39 +162,52 @@ export const DashboardView: React.FC = () => {
           <div className="glass-card p-5 rounded-xl">
             <div className="flex justify-between items-center mb-6">
                 <div className="flex space-x-2 overflow-x-auto no-scrollbar pb-2">
-                  <button className="px-4 py-1.5 bg-primary text-white rounded-lg text-xs font-semibold shadow-md shadow-primary/20 whitespace-nowrap" data-i18n="chart_glucose">{t.chartGlucose}</button>
-                  <button onClick={handleDeadButton} className="px-4 py-1.5 bg-transparent border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-lg text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap" data-i18n="chart_cholesterol">{t.chartCholesterol}</button>
-                  <button onClick={handleDeadButton} className="px-4 py-1.5 bg-transparent border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-lg text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap" data-i18n="chart_triglycerides">{t.chartTriglycerides}</button>
+                  <button 
+                    onClick={() => setMetric('glucose')}
+                    className={`px-4 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${metric === 'glucose' ? 'bg-primary text-white shadow-md shadow-primary/20' : 'bg-transparent border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
+                  >
+                    {t.chartGlucose}
+                  </button>
+                  <button 
+                    onClick={() => setMetric('cholesterol')}
+                    className={`px-4 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${metric === 'cholesterol' ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20' : 'bg-transparent border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
+                  >
+                    {t.chartCholesterol}
+                  </button>
+                  <button 
+                    onClick={() => setMetric('triglycerides')}
+                    className={`px-4 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${metric === 'triglycerides' ? 'bg-blue-500 text-white shadow-md shadow-blue-500/20' : 'bg-transparent border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
+                  >
+                    {t.chartTriglycerides}
+                  </button>
                 </div>
             </div>
             
             <div className="h-48 w-full relative">
-                {/* Etiqueta mg/dL */}
                 <span className="absolute top-0 left-0 text-[10px] text-slate-400 font-medium bg-slate-50 dark:bg-slate-800/50 px-1 rounded z-10" data-i18n="chart_unit">{t.chartUnit}</span>
                 
                 <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full overflow-visible" preserveAspectRatio="none">
                     <defs>
-                      <linearGradient id="gradientGreen" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#11d483" stopOpacity="0.2"/>
-                        <stop offset="100%" stopColor="#11d483" stopOpacity="0"/>
+                      <linearGradient id="gradientActive" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={activeColor} stopOpacity="0.2"/>
+                        <stop offset="100%" stopColor={activeColor} stopOpacity="0"/>
                       </linearGradient>
                     </defs>
                     
-                    {/* Líneas guía horizontales (Grid) */}
-                    {[80, 90, 100, 110].map(val => {
+                    {/* Grid dinámico */}
+                    {[minVal + 10, minVal + (maxVal-minVal)/2, maxVal - 10].map(val => {
                         const y = getPoint(val, 0).y;
                         return (
                           <g key={val}>
                             <line x1={paddingLeft} y1={y} x2={width} y2={y} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="4 4" className="dark:stroke-slate-700" />
-                            {/* Etiquetas Eje Y */}
-                            <text x="0" y={y + 3} fontSize="9" fill="#94a3b8" textAnchor="start">{val}</text>
+                            <text x="0" y={y + 3} fontSize="9" fill="#94a3b8" textAnchor="start">{Math.round(val)}</text>
                           </g>
                         );
                     })}
 
                     {/* Área y Línea */}
-                    <path d={areaPath} fill="url(#gradientGreen)" className="transition-all duration-500 ease-in-out" />
-                    <path d={linePath} fill="none" stroke="#11d483" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="transition-all duration-500 ease-in-out" />
+                    <path d={areaPath} fill="url(#gradientActive)" className="transition-all duration-500 ease-in-out" />
+                    <path d={linePath} fill="none" stroke={activeColor} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="transition-all duration-500 ease-in-out" />
                     
                     {/* Puntos interactivos */}
                     {points.map((p, i) => (
@@ -201,15 +216,15 @@ export const DashboardView: React.FC = () => {
                         cx={p.x} 
                         cy={p.y} 
                         r={i === points.length - 1 ? 5 : 3} 
-                        fill={i === points.length - 1 ? "#11d483" : "white"} 
-                        stroke="#11d483" 
+                        fill={i === points.length - 1 ? activeColor : "white"} 
+                        stroke={activeColor} 
                         strokeWidth="2" 
                         className="transition-all duration-500 ease-in-out"
                       />
                     ))}
                     
                     {/* Etiquetas eje X */}
-                    {currentData.labels.map((label, i) => {
+                    {currentMetricData.labels.map((label, i) => {
                        const x = getPoint(0, i).x;
                        return (
                          <text key={i} x={x} y={height} fontSize="9" fill="#94a3b8" textAnchor="middle">{label}</text>
@@ -222,7 +237,7 @@ export const DashboardView: React.FC = () => {
               {['1M', '6M', '1A'].map((range) => (
                 <button
                   key={range}
-                  onClick={() => setTimeRange(range)}
+                  onClick={() => setTimeRange(range as TimeRangeType)}
                   className={`text-xs font-medium px-3 py-1 rounded-full transition-colors ${
                     timeRange === range 
                       ? 'bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white font-bold shadow-sm' 
@@ -242,7 +257,7 @@ export const DashboardView: React.FC = () => {
             <button onClick={handleDeadButton} className="text-xs font-medium text-primary hover:text-primary-dark" data-i18n="bio_view_all">{t.bioViewAll}</button>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <div className="glass-card p-4 rounded-xl relative overflow-hidden">
+            <div className="glass-card p-4 rounded-xl relative overflow-hidden" onClick={() => setMetric('glucose')}>
               <div className="absolute top-0 right-0 p-3 opacity-10">
                 <span className="material-icons-round text-4xl text-primary">water_drop</span>
               </div>
@@ -263,8 +278,7 @@ export const DashboardView: React.FC = () => {
               </div>
             </div>
             
-            {/* Tarjeta de Colesterol Modificada */}
-            <div className="glass-card p-4 rounded-xl relative overflow-hidden">
+            <div className="glass-card p-4 rounded-xl relative overflow-hidden" onClick={() => setMetric('cholesterol')}>
               <div className="absolute top-0 right-0 p-3 opacity-10">
                 <span className="material-icons-round text-4xl text-amber-500">favorite</span>
               </div>
@@ -273,7 +287,6 @@ export const DashboardView: React.FC = () => {
                 <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide" data-i18n="bio_cholesterol">{t.bioCholesterol}</h3>
               </div>
               <div className="flex items-baseline gap-1 mt-2">
-                {/* Valor actualizado a 210 */}
                 <span className="text-2xl font-bold text-slate-800 dark:text-white">{cholesterolValue}</span>
                 <span className="text-xs text-slate-500 font-medium" data-i18n="chart_unit">{t.chartUnit}</span>
               </div>
@@ -292,7 +305,7 @@ export const DashboardView: React.FC = () => {
           </div>
         </section>
 
-        {/* Tarjeta de Consejo Dr. Rabassa (Dinámica) */}
+        {/* Tarjeta de Consejo */}
         <div 
           id="tip-card" 
           className={`p-4 rounded-xl border-l-4 shadow-sm flex gap-4 items-start transition-colors ${

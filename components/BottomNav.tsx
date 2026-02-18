@@ -37,7 +37,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentView, setView, onTo
         </button>
         <button 
           onClick={() => setView(ViewState.CATALOG)}
-          className={`relative -top-5 w-12 h-12 rounded-full flex items-center justify-center shadow-lg shadow-primary/40 active:scale-90 transition-transform ${currentView === ViewState.CATALOG ? 'bg-primary text-white' : 'bg-primary text-white'}`}
+          className={`relative -top-5 w-12 h-12 rounded-full flex items-center justify-center shadow-lg shadow-primary/40 active:scale-90 transition-transform bg-primary text-white`}
         >
           <span className="material-icons-round text-2xl">{currentView === ViewState.CATALOG ? 'medical_services' : 'add'}</span>
         </button>

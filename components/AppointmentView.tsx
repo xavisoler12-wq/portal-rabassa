@@ -13,8 +13,11 @@ export const AppointmentView: React.FC<AppointmentViewProps> = ({ setView }) => 
   const [selectedTime, setSelectedTime] = useState<string>('09:00');
   const [selectedDate, setSelectedDate] = useState<number>(18);
 
-  // Mock Calendar
-  const offset = 4; 
+  // Calendar for February 2026
+  // Feb 1, 2026 is a Sunday. 
+  // Grid columns: L(0), M(1), X(2), J(3), V(4), S(5), D(6).
+  // Offset = 6 (Monday to Saturday are empty).
+  const offset = 6; 
   const days = Array.from({ length: 28 }, (_, i) => i + 1);
 
   const handleConfirm = () => {
